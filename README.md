@@ -8,6 +8,9 @@ Cinefy locks itself to portrait, so when you put a video in fullscreen the scree
 
 - When the player goes fullscreen, the screen rotates to landscape (follows the sensor, so either side works).
 - While in fullscreen, the screen stays on.
+- While in fullscreen, swipe up or down to change the brightness (left half of the screen) or the volume (right half).
+- While in fullscreen, swipe left or right to rewind or fast-forward. A swipe across the whole screen skips 3 minutes.
+- The brightness change only applies to the player and is undone when you leave fullscreen.
 - When you leave fullscreen, everything goes back to normal: portrait, and the screen timeout works as usual again.
 
 Nothing else in the app is touched.
@@ -63,3 +66,7 @@ The module hooks those two methods:
 - Before `onHideCustomView`, it clears the flag and lets react-native-webview restore the original orientation.
 
 It also hooks `Activity.setRequestedOrientation`. While the video is in fullscreen, any request for a non-landscape orientation is swapped for landscape, so the app's JS side can't lock it back to portrait in the middle of playback.
+
+For the swipe gestures, it hooks `Activity.dispatchTouchEvent`. Touches go to the player as usual until a swipe starts. From then on the player gets an `ACTION_CANCEL` and the rest of the swipe changes the window brightness or the media volume, or seeks the video.
+
+Seeking is done with JavaScript in the page. The script is registered with `WebViewCompat.addDocumentStartJavaScript` so it also runs inside iframes, where the video may be.
